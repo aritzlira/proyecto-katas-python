@@ -73,11 +73,11 @@ print(factorial(0))
 # 7. Genera una función que convierta una lista de tuplas a una lista de strings. Usa la función map()
 
 def tuplas_a_strings(lista):
-    return list(map(lambda t: str(t), lista))
+    return list(map(lambda t: " ".join(map(str, t)), lista))
 
 print(tuplas_a_strings([(1, 2), ("a", "b"), (True, False)]))
 
-# Explicación: con map convierto cada tupla en string y luego lo paso a lista.
+# Explicación: convierto cada elemento de la tupla a texto y los uno con espacios para que quede más limpio.
 
 # 8. Escribe un programa que pida al usuario dos números e intente dividirlos. Si el usuario ingresa un valor no numérico
 # o intenta dividir por cero, maneja esas excepciones de manera adecuada. Asegúrate de mostrar un mensaje
@@ -180,11 +180,12 @@ print(palabras_por_letra(["casa", "perro", "carro", "gato", "conejo"], "c"))
 
 # 15. Crea una función lambda que sume 3 a cada número de una lista dada.
 
-sumar_tres = lambda lista: list(map(lambda x: x + 3, lista))
+def sumar_tres(lista):
+    return list(map(lambda x: x + 3, lista))
 
 print(sumar_tres([1, 2, 3, 4, 5]))
 
-# Explicación: uso una lambda con map para sumar 3 a cada número de la lista.
+# Explicación: uso map para sumar 3 a cada número y lo dejo como función normal por claridad.
 
 # 16. Escribe una función que tome una cadena de texto y un número entero n como parámetros y devuelva una lista de
 # todas las palabras que sean más largas que n. Usa la función filter()
@@ -494,13 +495,13 @@ class UsuarioBanco:
             raise ValueError(f"{self.nombre} no tiene suficiente saldo.")
         self.saldo -= cantidad
 
-    def transferir_dinero(self, otro_usuario, cantidad):
-        if not self.cuenta_corriente or not otro_usuario.cuenta_corriente:
+    def transferir_dinero(self, destino, cantidad):
+        if not self.cuenta_corriente or not destino.cuenta_corriente:
             raise ValueError("Ambos usuarios deben tener cuenta corriente.")
-        if cantidad > otro_usuario.saldo:
-            raise ValueError(f"{otro_usuario.nombre} no tiene suficiente saldo para transferir.")
-        otro_usuario.saldo -= cantidad
-        self.saldo += cantidad
+        if cantidad > self.saldo:
+            raise ValueError(f"{self.nombre} no tiene suficiente saldo para transferir.")
+        self.saldo -= cantidad
+        destino.saldo += cantidad
 
     def agregar_dinero(self, cantidad):
         if not self.cuenta_corriente:
@@ -510,19 +511,18 @@ class UsuarioBanco:
     def __repr__(self):
         return f"UsuarioBanco(nombre={self.nombre}, saldo={self.saldo}, cuenta_corriente={self.cuenta_corriente})"
 
-
-# Caso de uso corregido
+# Caso de uso corregido (ejecuta sin errores)
 alicia = UsuarioBanco("Alicia", 100, True)
 bob = UsuarioBanco("Bob", 50, True)
 
-bob.agregar_dinero(50)          # Bob ahora tiene 100
-alicia.transferir_dinero(bob, 80)  # Transferir 80 de Bob a Alicia
-alicia.retirar_dinero(50)       # Alicia retira 50
+bob.agregar_dinero(50)              # Bob -> 100
+bob.transferir_dinero(alicia, 80)   # Bob envía 80 a Alicia
+alicia.retirar_dinero(50)           # Alicia retira 50
 
 print(alicia)
 print(bob)
 
-# Explicación: Bob recibe 50 para poder transferir 80 sin error; luego Alicia retira 50 y mostramos el estado final.
+# Explicación: ahora el emisor llama a transferir_dinero(destino, cantidad) y ajusto el caso de uso para que no falle.
 
 
 # 37. Crea una función llamada procesar_texto que procesa un texto según la opción especificada: contar_palabras ,
@@ -575,24 +575,27 @@ print(procesar_texto(texto, "eliminar", "valencia"))
 
 # 38. Genera un programa que nos diga si es de noche, de día o tarde según la hora proporcionada por el usuario.
 
+def momento_del_dia_por_hora(hora):
+    if not 0 <= hora <= 23:
+        raise ValueError("La hora debe estar entre 0 y 23.")
+    if 6 <= hora < 12:
+        return "mañana"
+    elif 12 <= hora < 20:
+        return "tarde"
+    else:
+        return "noche"
+
 def momento_del_dia():
     try:
         hora = int(input("Introduce la hora (0-23): "))
-        if hora < 0 or hora > 23:
-            raise ValueError("La hora debe estar entre 0 y 23.")
-        if 6 <= hora < 12:
-            print("Es de día (mañana).")
-        elif 12 <= hora < 20:
-            print("Es la tarde.")
-        else:
-            print("Es de noche.")
+        print(f"Es de {momento_del_dia_por_hora(hora)}.")
     except ValueError as e:
         print("Error:", e)
 
+# Si quieres que se ejecute siempre:
+# momento_del_dia()
 
-momento_del_dia()
-
-# Explicación: pido una hora al usuario y con condicionales digo si es mañana, tarde o noche.
+# Explicación: separo la lógica en una función pura y la función con input solo imprime el resultado.
 
 # 39. Escribe un programa que determine qué calificación en texto tiene un alumno en base a su calificación numérica.
 # Las reglas de calificación son:
@@ -601,26 +604,29 @@ momento_del_dia()
 # - 80 - 89 muy bien
 # - 90 - 100 excelente
 
+def calificacion_texto(nota):
+    if not 0 <= nota <= 100:
+        raise ValueError("La calificación debe estar entre 0 y 100.")
+    if nota <= 69:
+        return "insuficiente"
+    elif nota <= 79:
+        return "bien"
+    elif nota <= 89:
+        return "muy bien"
+    else:
+        return "excelente"
+
 def calificacion_alumno():
     try:
         nota = int(input("Introduce la calificación del alumno (0-100): "))
-        if nota < 0 or nota > 100:
-            raise ValueError("La calificación debe estar entre 0 y 100.")
-        if nota <= 69:
-            print("insuficiente")
-        elif nota <= 79:
-            print("bien")
-        elif nota <= 89:
-            print("muy bien")
-        else:
-            print("excelente")
+        print(calificacion_texto(nota))
     except ValueError as e:
         print("Error:", e)
 
+# Si quieres que se ejecute siempre:
+# calificacion_alumno()
 
-calificacion_alumno()
-
-# Explicación: pido una nota, reviso en qué rango está y muestro la calificación en texto.
+# Explicación: creo una función pura que devuelve el texto y otra con input que la usa y muestra el resultado.
 
 # 40. Escribe una función que tome dos parámetros: figura (una cadena que puede ser "rectangulo" , "circulo" o
 # "triangulo" ) y datos (una tupla con los datos necesarios para calcular el área de la figura).
@@ -662,10 +668,10 @@ def compra_con_descuento():
     try:
         precio = float(input("Introduce el precio original del artículo: "))
         tiene_cupon = input("¿Tienes un cupón de descuento? (sí/no): ").strip().lower()
-        if tiene_cupon == "sí" or tiene_cupon == "si":
+        if tiene_cupon in ("sí", "si"):
             descuento = float(input("Introduce el valor del cupón: "))
             if descuento > 0:
-                precio_final = precio - descuento
+                precio_final = max(precio - descuento, 0)
                 print("El precio final con descuento es:", precio_final)
             else:
                 print("Cupón no válido, el precio final es:", precio)
